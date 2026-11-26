@@ -4,11 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EA Inquiry Sheet</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
+      color-scheme: light;
       --ink: #1c2b2a;
       --muted: #687774;
       --line: #d7dfda;
@@ -22,7 +20,27 @@
       --blue: #347eab;
       --orange: #d47840;
       --red: #b5453d;
-      --mono: "IBM Plex Mono", monospace;
+      --mono: "Malgun Gothic", "맑은 고딕", sans-serif;
+      --grid-line: rgba(31,57,48,.025);
+      --tab-active-background: var(--ink);
+      --tab-active-foreground: #fff;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --ink: #e7efeb;
+      --muted: #a5b4ad;
+      --line: #3a4942;
+      --paper: #121916;
+      --surface: #1c2722;
+      --soft: #25312b;
+      --green: #087d62;
+      --green-dark: #55c7a6;
+      --mint: #233c32;
+      --lime: #d0df58;
+      --red: #e2776f;
+      --grid-line: rgba(220,240,230,.025);
+      --tab-active-background: var(--lime);
+      --tab-active-foreground: #17201b;
     }
     * { box-sizing: border-box; }
     body {
@@ -30,9 +48,9 @@
       min-height: 100vh;
       color: var(--ink);
       background-color: var(--paper);
-      background-image: linear-gradient(rgba(31,57,48,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(31,57,48,.025) 1px, transparent 1px);
+      background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
       background-size: 24px 24px;
-      font-family: Manrope, "Noto Sans KR", sans-serif;
+      font-family: "Malgun Gothic", "맑은 고딕", sans-serif;
     }
     button, input, select, textarea { font: inherit; }
     button { color: inherit; }
@@ -47,6 +65,12 @@
     .brand-subtitle { margin: 3px 0 0; color: var(--muted); font: 500 .62rem var(--mono); }
     .header-actions { display: flex; align-items: center; justify-content: flex-end; gap: 11px; min-width: 0; flex-wrap: wrap; }
     .save-status { color: var(--muted); font: 500 .66rem var(--mono); text-align: right; }
+    .theme-toggle { display: grid; width: 38px; min-width: 38px; height: 38px; place-items: center; padding: 0; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: var(--surface); cursor: pointer; }
+    .theme-toggle:hover { border-color: var(--green); }
+    .theme-toggle svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+    .theme-toggle [data-theme-icon="sun"] { display: none; }
+    :root[data-theme="dark"] .theme-toggle [data-theme-icon="moon"] { display: none; }
+    :root[data-theme="dark"] .theme-toggle [data-theme-icon="sun"] { display: block; }
     .load-controls { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .load-select { width: 190px; min-width: 0; min-height: 38px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: var(--surface); font-size: .7rem; }
     .button { min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: var(--surface); font-size: .76rem; font-weight: 800; cursor: pointer; }
@@ -56,7 +80,7 @@
     .button:disabled { opacity: .55; cursor: wait; }
     .tabs { display: flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; margin: 18px 0 17px; border: 1px solid var(--line); border-radius: 6px; background: rgba(255,255,255,.74); }
     .tab { min-height: 37px; padding: 0 16px; border: 0; border-radius: 4px; color: var(--muted); background: transparent; font-size: .75rem; font-weight: 800; cursor: pointer; }
-    .tab[aria-selected="true"] { color: #fff; background: var(--ink); }
+    .tab[aria-selected="true"] { color: var(--tab-active-foreground); background: var(--tab-active-background); }
     .page { display: none; }
     .page.active { display: block; }
     .page-heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin: 0 0 15px; }
@@ -169,6 +193,47 @@
     .bom-table .unit-input, .bom-table .no-input, .bom-table .qty-input { text-align: center; }
     .empty-state { padding: 28px; color: var(--muted); text-align: center; font-size: .75rem; }
     .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    :root[data-theme="dark"] body { background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); }
+    :root[data-theme="dark"] .button:hover { border-color: #71877d; }
+    :root[data-theme="dark"] .tabs { background: var(--surface); }
+    :root[data-theme="dark"] .field,
+    :root[data-theme="dark"] .axis-table tbody th { color: var(--ink); }
+    :root[data-theme="dark"] .field input,
+    :root[data-theme="dark"] .field select,
+    :root[data-theme="dark"] .field textarea,
+    :root[data-theme="dark"] .scope-table input,
+    :root[data-theme="dark"] .scope-table select,
+    :root[data-theme="dark"] .history-table input,
+    :root[data-theme="dark"] .axis-table td input,
+    :root[data-theme="dark"] .axis-table td select,
+    :root[data-theme="dark"] .bom-table input,
+    :root[data-theme="dark"] .load-select {
+      border-color: var(--line);
+      color: var(--ink);
+      background: var(--surface);
+    }
+    :root[data-theme="dark"] input::placeholder,
+    :root[data-theme="dark"] textarea::placeholder { color: #87988f; }
+    :root[data-theme="dark"] .scope-table th,
+    :root[data-theme="dark"] .scope-table td,
+    :root[data-theme="dark"] .history-table th,
+    :root[data-theme="dark"] .history-table td,
+    :root[data-theme="dark"] .axis-table th,
+    :root[data-theme="dark"] .axis-table td,
+    :root[data-theme="dark"] .bom-table th,
+    :root[data-theme="dark"] .bom-table td { border-color: var(--line); }
+    :root[data-theme="dark"] .scope-table thead th,
+    :root[data-theme="dark"] .history-table thead th,
+    :root[data-theme="dark"] .axis-table thead th,
+    :root[data-theme="dark"] .bom-table thead th { background: var(--soft); }
+    :root[data-theme="dark"] .unit-card { background: var(--surface); }
+    :root[data-theme="dark"] .photo-card,
+    :root[data-theme="dark"] .layout-option,
+    :root[data-theme="dark"] .layout-option figure,
+    :root[data-theme="dark"] .remove-unit,
+    :root[data-theme="dark"] .remove-row { background: var(--surface); }
+    :root[data-theme="dark"] .axis-table td input:disabled,
+    :root[data-theme="dark"] .axis-table td select:disabled { background: var(--soft); }
     @media (max-width: 960px) {
       .app { width: min(100% - 28px, 820px); padding-top: 15px; }
       .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -221,6 +286,10 @@
           <button class="button" id="load-inquiry-button" type="button" disabled>Load</button>
         </div>
         <button class="button primary" type="submit" form="workspace-form" id="save-button">Save Inquiry</button>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false" title="Switch to dark mode">
+          <svg data-theme-icon="moon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"></path></svg>
+          <svg data-theme-icon="sun" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+        </button>
       </div>
     </header>
 
@@ -388,6 +457,7 @@
   <script>
     const storageKey = 'ea-inquiry-sheet-web-v1';
     const recordsStorageKey = 'ea-inquiry-sheet-records-v1';
+    const themeStorageKey = 'ea-inquiry-sheet-theme-v1';
     const scopeOptions = ['N/A', 'Requested', 'Not requested'];
     const scopeItems = {
       internal: ['Assembly', 'Inspection', 'Test', 'Motor drive parameter installation', 'PLC software installation', 'Electric box production', 'Other in-house request'],
@@ -418,8 +488,36 @@
     const unitList = document.getElementById('unit-list');
     const bomBody = document.getElementById('bom-body');
     const historyBody = document.getElementById('history-body');
+    const themeToggle = document.getElementById('theme-toggle');
     let attachedPhotos = [];
 
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+      themeToggle.setAttribute('aria-pressed', String(isDark));
+      const label = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+      themeToggle.setAttribute('aria-label', label);
+      themeToggle.title = label;
+    }
+
+    function initializeTheme() {
+      let theme = 'light';
+      try {
+        theme = localStorage.getItem(themeStorageKey) === 'dark' ? 'dark' : 'light';
+      } catch (error) {
+        document.getElementById('save-status').textContent = `Theme preference could not be loaded: ${error.message}`;
+      }
+      applyTheme(theme);
+      themeToggle.addEventListener('click', () => {
+        const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(nextTheme);
+        try {
+          localStorage.setItem(themeStorageKey, nextTheme);
+        } catch (error) {
+          document.getElementById('save-status').textContent = `Theme changed, but preference could not be saved: ${error.message}`;
+        }
+      });
+    }
     function renderScope(containerId, items, prefix) {
       const container = document.getElementById(containerId);
       const heading = document.createElement('h3');
@@ -696,6 +794,166 @@
       label.hidden = !recordName;
     }
 
+    function escapeReportText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+    }
+
+    function reportValue(value) {
+      return value === undefined || value === null || String(value).trim() === ''
+        ? '<span class="empty">—</span>'
+        : escapeReportText(value);
+    }
+
+    function reportDetail(label, value, wide = false) {
+      return `<div class="detail${wide ? ' wide' : ''}"><dt>${escapeReportText(label)}</dt><dd>${reportValue(value)}</dd></div>`;
+    }
+
+    function makeReportFileName(project) {
+      const safePart = value => String(value || '').trim().replace(/[<>:"/\\|?*\u0000-\u001f]/g, '_').replace(/[. ]+$/g, '').replace(/\s+/g, '_');
+      const opportunity = safePart(project.opportunity) || 'Opportunity';
+      const revision = safePart(project.revision);
+      return `AE Inquiry sheet_${opportunity}${revision ? `_${revision}` : ''}.html`;
+    }
+
+    function createInquiryReport(inquiry) {
+      const { project, scopes, units, common, bom, history, sampleLayout, photos } = inquiry;
+      const reportTitle = `AE Inquiry sheet - ${project.opportunity || 'Inquiry'}`;
+      const projectFields = [
+        ['Revision No.', project.revision], ['Date', project.revisionDate],
+        ['Proposal No.', project.proposalNo], ['KR_CS No.', project.krCsNo],
+        ['SE / AE / Mecha CS name', project.owner], ['Customer name / No.', project.customer],
+        ['End-User', project.endUser], ['Opportunity name', project.opportunity],
+        ['Mosaic opportunity No.', project.mosaicNo], ['Yearly expected potential (MKRW)', project.yearlyPotential],
+        ['Quantity per year (EA)', project.quantityPerYear], ['Target price (MKRW)', project.targetPrice],
+        ['Competitor', project.competitor], ['Expected delivery date', project.deliveryDate],
+        ['Explanation of application and machine', project.application, true]
+      ].map(([label, value, wide]) => reportDetail(label, value, wide)).join('');
+
+      const scopeByKey = new Map(scopes.map(item => [item.key, item]));
+      const scopeRows = Object.entries(scopeItems).map(([group, items]) => {
+        const title = group === 'internal' ? 'In-house work' : 'Site work';
+        const rows = items.map((item, index) => {
+          const entry = scopeByKey.get(`${group}-${index}`) || {};
+          return `<tr><th scope="row">${escapeReportText(item)}</th><td>${reportValue(entry.status)}</td><td>${reportValue(entry.details)}</td></tr>`;
+        }).join('');
+        return `<tr class="group-row"><th colspan="3">${title}</th></tr>${rows}`;
+      }).join('');
+
+      const axisFields = [
+        ['Axis type', 'axisType'], ['Requested product family', 'productFamily'],
+        ['Mounting motor', 'motorMount'], ['Stroke (mm)', 'stroke'],
+        ['Velocity (m/s)', 'velocity'], ['Acceleration (m/s²)', 'acceleration']
+      ];
+      const unitDetails = [
+        ['Assembly type', 'assemblyType'], ['Base mounting position', 'mountingPosition'],
+        ['Work load (kg)', 'workload'], ['Repetition accuracy (± mm)', 'accuracy'],
+        ['Additional external force', 'externalForce'], ['Work size (W × D × H mm)', 'workSize'],
+        ['Mass distance (X × Y × Z mm)', 'massDistance'], ['Cycle time', 'cycleTime'],
+        ['Pause time (sec)', 'pauseTime'], ['Compensation kit', 'compensationKit'],
+        ['External guide', 'externalGuide'], ['Sensor type', 'sensorType'],
+        ['Requested motor type', 'motorType'], ['Input voltage', 'inputVoltage'],
+        ['Cable length (m)', 'cableLength'], ['Reducer', 'reducer'],
+        ['Encoder type', 'encoderType'], ['Brake type', 'brakeType']
+      ];
+      const unitReports = units.map((unit, index) => {
+        const axes = unit.axes || [];
+        const axisValues = unit.axisFields || {};
+        const axisRows = axisFields.map(([label, field]) => {
+          const values = ['X', 'Y', 'Z'].map(axis => {
+            const value = axes.includes(axis) ? axisValues[`${field}.${axis}`] : '';
+            return `<td>${reportValue(value)}</td>`;
+          }).join('');
+          return `<tr><th scope="row">${escapeReportText(label)}</th>${values}</tr>`;
+        }).join('');
+        const fields = unit.fields || {};
+        const details = unitDetails.map(([label, key]) => {
+          let value = fields[key];
+          if (key === 'externalForce' && value !== undefined && value !== null && value !== '') value = `${value} ${fields.forceUnit || 'N'}`;
+          if (key === 'cycleTime' && value !== undefined && value !== null && value !== '') value = `${value} sec (${fields.cycleDirection || ''})`;
+          return reportDetail(label, value);
+        }).join('');
+        return `<article class="unit-report"><h3>Unit ${String(index + 1).padStart(2, '0')}</h3><div class="table-wrap"><table><thead><tr><th>Axis requirements</th><th>X</th><th>Y</th><th>Z</th></tr></thead><tbody>${axisRows}</tbody></table></div><dl class="details-grid">${details}</dl></article>`;
+      }).join('');
+
+      const commonFields = [
+        ['Requested PLC', common.plc], ['Control mode', common.controlMode],
+        ['Fieldbus', common.fieldbus], ['Requested commissioning', common.commissioning],
+        ['Requested assembly', common.assembly], ['On-site installation support', common.siteSupport],
+        ['Additional request or information', common.additionalInfo, true], ['Remark', common.remark, true]
+      ].map(([label, value, wide]) => reportDetail(label, value, wide)).join('');
+
+      const historyRows = history.map(item => `<tr><td>${reportValue(item.revision)}</td><td>${reportValue(item.date)}</td><td>${reportValue(item.sender)}</td><td>${reportValue(item.description)}</td></tr>`).join('');
+      const bomRows = bom.map(item => `<tr><td>${reportValue(item.unit)}</td><td>${reportValue(item.no)}</td><td>${reportValue(item.part)}</td><td>${reportValue(item.type)}</td><td>${reportValue(item.description)}</td><td>${reportValue(item.qty)}</td><td>${reportValue(item.remark)}</td></tr>`).join('');
+      const photoReports = (photos || []).map(photo => {
+        const source = /^data:image\/(?:jpeg|png|gif|webp);base64,/i.test(photo.data || '')
+          ? `<img src="${escapeReportText(photo.data)}" alt="${escapeReportText(photo.name)}">`
+          : '';
+        return `<figure>${source}<figcaption>${reportValue(photo.name)}</figcaption></figure>`;
+      }).join('');
+      const layoutLabel = sampleLayout ? sampleLayout.replace('layout-', 'Layout ') : '';
+      const createdAt = new Date(inquiry.savedAt || Date.now()).toLocaleString('ko-KR');
+      const styles = `
+        :root{color-scheme:light;--ink:#1c2b2a;--muted:#687774;--line:#d7dfda;--paper:#eef2ed;--surface:#fff;--soft:#f5f8f5;--green:#087d62;--mint:#dcefe7}
+        *{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font-family:"Malgun Gothic","맑은 고딕",sans-serif}
+        .report{width:min(1180px,calc(100% - 40px));margin:0 auto;padding:28px 0 48px}
+        .topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;padding:0 0 18px;border-bottom:1px solid var(--line)}
+        .eyebrow,.revision-label{margin:0;color:var(--muted);font-size:.72rem;font-weight:700;letter-spacing:.04em}
+        h1{margin:6px 0;font-size:1.9rem}.project-name{margin:0;color:var(--green);font-size:1.05rem;font-weight:700}
+        .revision{text-align:right}.revision-value{margin:5px 0;font-weight:700}
+        .section{padding:18px 0 22px;border-top:2px solid var(--ink)}.section:first-of-type{margin-top:20px}
+        .section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 13px}
+        h2{margin:0;font-size:1.12rem}.section-note{color:var(--muted);font-size:.7rem}
+        .details-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin:0}
+        .detail{min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:4px;background:var(--surface)}
+        .detail.wide{grid-column:1/-1}.detail dt{margin-bottom:5px;color:var(--muted);font-size:.72rem;font-weight:700}
+        .detail dd{margin:0;font-size:.82rem;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.empty{color:#9aa7a1}
+        .table-wrap{overflow-x:auto;border:1px solid var(--line);background:var(--surface)}
+        table{width:100%;border-collapse:collapse;font-size:.78rem}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+        thead th{color:var(--muted);background:var(--soft);font-size:.7rem}.group-row th{color:var(--green);background:var(--mint)}
+        tbody tr:last-child>*{border-bottom:0}.unit-report{margin:0 0 18px;padding:14px;border:1px solid var(--line);border-top:3px solid var(--green);border-radius:5px;background:var(--surface)}
+        .unit-report h3{margin:0 0 12px;font-size:.95rem}.unit-report .details-grid{margin-top:12px}
+        .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+        .photos figure{margin:0;padding:8px;border:1px solid var(--line);background:var(--surface)}.photos img{display:block;width:100%;height:150px;object-fit:contain;background:var(--soft)}
+        .photos figcaption{margin-top:6px;color:var(--muted);font-size:.75rem;overflow-wrap:anywhere}
+        .footer{margin-top:16px;color:var(--muted);font-size:.7rem;text-align:right}
+        @media(max-width:700px){.report{width:calc(100% - 22px);padding-top:16px}.topbar{align-items:flex-start;flex-direction:column}.revision{text-align:left}.details-grid{grid-template-columns:1fr}.detail.wide{grid-column:auto}}
+        @media print{body{background:#fff}.report{width:100%;padding:0}.section,.unit-report{break-inside:avoid}.table-wrap{overflow:visible}.detail,.unit-report,.photos figure{background:#fff}}
+      `;
+
+      return `<!doctype html>
+<html lang="ko">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeReportText(reportTitle)}</title><style>${styles}</style></head>
+<body><main class="report">
+  <header class="topbar"><div><p class="eyebrow">ENGINEERING APPLICATION · CUSTOMER INQUIRY REPORT</p><h1>EA Inquiry</h1><p class="project-name">${reportValue(project.opportunity)}</p></div><div class="revision"><p class="revision-label">REVISION</p><p class="revision-value">${reportValue(project.revision)}</p><p class="revision-label">DATE</p><p class="revision-value">${reportValue(project.revisionDate)}</p></div></header>
+  <section class="section"><div class="section-heading"><h2>Project General Information</h2><span class="section-note">REVISION &amp; PROJECT DETAILS</span></div><dl class="details-grid">${projectFields}</dl></section>
+  ${photoReports ? `<section class="section"><div class="section-heading"><h2>Photo attachments</h2></div><div class="photos">${photoReports}</div></section>` : ''}
+  <section class="section"><div class="section-heading"><h2>Additional Request &amp; Scope of Supply</h2><span class="section-note">IN-HOUSE / SITE WORK</span></div><div class="table-wrap"><table><thead><tr><th>Scope item</th><th>Requested</th><th>Details</th></tr></thead><tbody>${scopeRows}</tbody></table></div></section>
+  <section class="section"><div class="section-heading"><h2>Request Information</h2><span class="section-note">${layoutLabel ? `Sample layout: ${escapeReportText(layoutLabel)}` : 'UP TO 5 EQUIPMENT UNITS'}</span></div>${unitReports || '<p class="empty">No equipment units</p>'}</section>
+  <section class="section"><div class="section-heading"><h2>PLC, Order &amp; Additional Information</h2><span class="section-note">COMMON REQUIREMENTS</span></div><dl class="details-grid">${commonFields}</dl></section>
+  <section class="section"><div class="section-heading"><h2>History &amp; Information of Project</h2><span class="section-note">AE / MECHA CS</span></div><div class="table-wrap"><table><thead><tr><th>Revision No.</th><th>Date</th><th>Sender Name</th><th>Description</th></tr></thead><tbody>${historyRows || '<tr><td colspan="4" class="empty">No revision history</td></tr>'}</tbody></table></div></section>
+  <section class="section"><div class="section-heading"><h2>Bill of Materials</h2><span class="section-note">${bom.length} ITEMS</span></div><div class="table-wrap"><table><thead><tr><th>Unit</th><th>No.</th><th>Part No.</th><th>Type code / Product name</th><th>Description</th><th>Qty.</th><th>Remark</th></tr></thead><tbody>${bomRows || '<tr><td colspan="7" class="empty">No BOM items</td></tr>'}</tbody></table></div></section>
+  <footer class="footer">Generated ${escapeReportText(createdAt)}</footer>
+</main></body></html>`;
+    }
+
+    async function saveInquiryReport(inquiry, pickerRequest) {
+      const blob = new Blob([createInquiryReport(inquiry)], { type: 'text/html;charset=utf-8' });
+      const result = await pickerRequest;
+      if (result.error) {
+        if (result.error.name === 'AbortError') throw new Error('파일 저장이 취소되었습니다.');
+        throw result.error;
+      }
+      const writable = await result.handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+    }
+
     function collectWorkspace() {
       const project = Object.fromEntries([...document.querySelectorAll('[data-project]')].map(field => [field.dataset.project, field.value.trim()]));
       const scopes = [...Object.keys(scopeItems)].flatMap(group => scopeItems[group].map((_, index) => {
@@ -756,6 +1014,7 @@
     addUnit();
     initialBom.forEach(item => addBomRow(item));
     initialHistory.forEach(item => addHistoryRow(item));
+    initializeTheme();
     document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showPage(tab.dataset.page)));
     document.getElementById('saved-inquiry-select').addEventListener('change', event => {
       document.getElementById('load-inquiry-button').disabled = !event.target.value;
@@ -800,7 +1059,7 @@
       renderPhotos();
     });
 
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
       unitList.querySelectorAll('.unit-card').forEach(updateAxisState);
       if (!form.checkValidity()) {
@@ -811,18 +1070,36 @@
         document.getElementById('save-status').textContent = '필수 항목을 입력해 주세요';
         return;
       }
+      if (typeof window.showSaveFilePicker !== 'function') {
+        document.getElementById('save-status').textContent = '저장 경로 선택이 지원되지 않는 브라우저입니다. 최신 Chrome 또는 Edge를 사용해 주세요.';
+        return;
+      }
+      const saveButton = document.getElementById('save-button');
+      saveButton.disabled = true;
+      let fileSaved = false;
       try {
         form.classList.remove('has-invalid');
+        document.getElementById('save-status').textContent = 'Preparing HTML report...';
         const inquiry = collectWorkspace();
+        const fileName = makeReportFileName(inquiry.project);
+        const pickerRequest = window.showSaveFilePicker({
+          suggestedName: fileName,
+          types: [{ description: 'HTML report', accept: { 'text/html': ['.html'] } }]
+        }).then(handle => ({ handle }), error => ({ error }));
+        await saveInquiryReport(inquiry, pickerRequest);
+        fileSaved = true;
         const records = readSavedInquiries();
         records[inquiry.recordName] = inquiry;
         localStorage.setItem(recordsStorageKey, JSON.stringify(records));
         localStorage.setItem(storageKey, inquiry.recordName);
         renderSavedInquiries(inquiry.recordName);
         showRecordName(inquiry.recordName);
-        document.getElementById('save-status').textContent = `Saved ${inquiry.recordName || new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })}`;
-      } catch {
-        document.getElementById('save-status').textContent = '저장 공간을 확인해 주세요';
+        document.getElementById('save-status').textContent = `Saved ${fileName}`;
+      } catch (error) {
+        const message = error.message || 'Inquiry file could not be saved';
+        document.getElementById('save-status').textContent = fileSaved ? `Report file saved; browser inquiry list could not be updated: ${message}` : message;
+      } finally {
+        saveButton.disabled = false;
       }
     });
 
