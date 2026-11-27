@@ -176,7 +176,9 @@
     .unit-add { margin-top: 12px; }
     .common-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; }
     .bom-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 15px 0 10px; }
+    .bom-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .bom-count { color: var(--muted); font: 500 .65rem var(--mono); }
+    .bom-search-help { margin: 0 0 10px; color: var(--muted); font-size: .68rem; line-height: 1.5; }
     .bom-table { min-width: 1040px; font-size: .69rem; }
     .bom-table th, .bom-table td { padding: 6px; border-bottom: 1px solid #e7ece8; vertical-align: middle; }
     .bom-table thead th { position: sticky; top: 0; z-index: 1; color: var(--muted); background: #eaf0eb; text-align: left; font: 600 .62rem var(--mono); }
@@ -189,6 +191,9 @@
     .bom-table .description-cell { min-width: 170px; }
     .bom-table .qty-cell { width: 86px; }
     .bom-table .remark-cell { min-width: 150px; }
+    .bom-table .festo-cell { width: 88px; text-align: center; }
+    .bom-table .bom-festo-link { display: inline-flex; align-items: center; justify-content: center; min-height: 33px; gap: 5px; padding: 0 8px; text-decoration: none; white-space: nowrap; }
+    .bom-festo-link svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-width: 1.8; }
     .bom-table .delete-cell { width: 42px; text-align: center; }
     .bom-table .unit-input, .bom-table .no-input, .bom-table .qty-input { text-align: center; }
     .empty-state { padding: 28px; color: var(--muted); text-align: center; font-size: .75rem; }
@@ -305,8 +310,6 @@
           <div class="form-grid">
             <label class="field">Revision No.<input data-project="revision" type="text" placeholder="e.g. Rev.01" /></label>
             <label class="field">Date<input data-project="revisionDate" type="date" /></label>
-            <label class="field">Proposal No.<input data-project="proposalNo" type="text" /></label>
-            <label class="field">KR_CS No.<input data-project="krCsNo" type="text" /></label>
             <label class="field">SE / AE / Engineer name<input data-project="owner" type="text" /></label>
             <label class="field">Customer name / No. <span class="required-mark">*</span><input data-project="customer" type="text" required autocomplete="organization" /></label>
             <label class="field">End-User<input data-project="endUser" type="text" /></label>
@@ -379,11 +382,17 @@
           <div class="section-head"><h2>BOM List</h2><small>UNIT / PART NUMBER / PRODUCT / QTY</small></div>
           <div class="bom-toolbar">
             <span class="bom-count" id="bom-count">0 ITEMS</span>
-            <button class="button" type="button" id="add-bom-row">+ Add item</button>
+            <div class="bom-actions">
+              <button class="button" type="button" id="download-bom-template">Download Excel Template</button>
+              <button class="button" type="button" id="import-bom-excel">Import Excel</button>
+              <button class="button" type="button" id="add-bom-row">+ Add item</button>
+            </div>
           </div>
+          <input id="bom-excel-file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden />
+          <p class="bom-search-help">Excel 서식을 내려받아 작성한 뒤 Import Excel로 불러오세요. 불러오면 현재 BOM 항목이 Excel 내용으로 교체됩니다. Festo.com 검색 버튼은 Remark 오른쪽에 있습니다.</p>
           <div class="table-scroll">
             <table class="bom-table">
-              <thead><tr><th>Unit</th><th>No.</th><th>Part No.</th><th>Type code / Product name</th><th>Description</th><th>Qty.</th><th>Remark</th><th aria-label="삭제"></th></tr></thead>
+              <thead><tr><th>Unit</th><th>No.</th><th>Part No.</th><th>Type code / Product name</th><th>Description</th><th>Qty.</th><th>Remark</th><th>Festo.com</th><th aria-label="삭제"></th></tr></thead>
               <tbody id="bom-body"></tbody>
             </table>
             <div class="empty-state" id="bom-empty" hidden>No BOM items</div>
@@ -449,6 +458,7 @@
 
   <script>
     const themeStorageKey = 'ea-inquiry-sheet-theme-v1';
+    const festoSearchBaseUrl = 'https://www.festo.com/kr/ko/search';
     const axisNames = ['X1', 'X2', 'Y', 'Z', 'θ'];
     const legacyAxisNames = { X: 'X1', A: 'X2', Y: 'Y', Z: 'Z', B: 'θ' };
     const layoutLabels = {
@@ -465,26 +475,7 @@
       internal: ['Assembly', 'Inspection', 'Test', 'Motor drive parameter installation', 'PLC software installation', 'Electric box production', 'Other in-house request'],
       site: ['On-site assembly and installation', 'Commissioning (PLC program)', 'Commissioning (motor drive parameters)', 'Mass-production standby', 'Other site request']
     };
-    const initialBom = [
-      { unit: 1, no: 1, part: '5266781', type: 'CPX-E-CEC-M1', description: '컨트롤러', qty: 1 },
-      { unit: 1, no: 2, part: '4080492', type: 'CPX-E-16DI', description: '입력 모듈', qty: 2 },
-      { unit: 1, no: 3, part: '4080491', type: 'CPX-E-8DO', description: '출력 모듈', qty: 3 },
-      { unit: 1, no: 4, part: '552116', type: 'CAMI-C', description: '팬던트 인터페이스', qty: 1 },
-      { unit: 1, no: 5, part: '555676', type: 'CAMF-B-M25-G4', description: '팬던트 플러그', qty: 1 },
-      { unit: 1, no: 6, part: '8126916', type: 'NEBC-R3Z12G20-KH-5-N-SBS-RSG17-ET-S1', description: '티칭펜던트 케이블', qty: 1 },
-      { unit: 1, no: 7, part: '8126915', type: 'CDSA-D3-RV', description: '티칭펜던트', qty: 1 },
-      { unit: 1, no: 8, part: '1509036', type: 'EMCA-EC-67-M-1TMB-EC-S1', description: '일체형 모터', qty: 3 },
-      { unit: 1, no: 9, part: '8034242', type: 'NEKM-C-20', description: '모터 플러그', qty: 3 },
-      { unit: 1, no: 10, part: '4977492', type: 'NEBM-L4G2-E-10-N-LE2', description: '전원케이블', qty: 3 },
-      { unit: 1, no: 11, part: '4977493', type: 'NEBM-L5G6-E-10-N-LE6', description: 'STO케이블', qty: 3 },
-      { unit: 1, no: 12, part: '23414420', type: 'NEBC-D12W4-ES-5-S-R3W4-ET-SA3162246KR', description: 'ㄱ 자형 통신케이블', qty: 1 },
-      { unit: 1, no: 13, part: '23350362', type: 'NEBC-D12W4-ES-2-S-D12W4-ET-SA3147227KR', description: 'ㄱ 자형 통신케이블', qty: 2 },
-      { unit: 2, no: 1, part: '1509036', type: 'EMCA-EC-67-M-1TMB-DIO-S1', description: '일체형 모터', qty: 3 },
-      { unit: 2, no: 6, part: '8034242', type: 'NEKM-C-20', description: '모터 플러그', qty: 3 },
-      { unit: 2, no: 3, part: '4977492', type: 'NEBM-L4G2-E-10-N-LE2', description: '전원케이블', qty: 3 },
-      { unit: 2, no: 5, part: '4977493', type: 'NEBM-L5G6-E-10-N-LE6', description: 'STO케이블', qty: 3 },
-      { unit: 2, no: 4, part: '4977494', type: 'NEBM-L5G18-E-10-N-LE18', description: 'DIO 케이블', qty: 3 }
-    ];
+    const initialBom = [{ unit: 1, no: 1 }];
     const initialHistory = [{ revision: 'Rev.01', date: '2026-01-28', sender: 'AE 박병준', description: 'Inquiry sheet 1차버젼 송부.' }];
     const form = document.getElementById('workspace-form');
     const unitList = document.getElementById('unit-list');
@@ -628,6 +619,22 @@
       ['remark', 'text', 'remark-cell']
     ];
 
+    function prepareFestoProductSearch(event, link, row) {
+      const query = row.querySelector('[data-bom-field="part"]').value.trim()
+        || row.querySelector('[data-bom-field="type"]').value.trim();
+      if (!query) {
+        event.preventDefault();
+        document.getElementById('save-status').textContent = 'Festo.com 검색을 위해 Part No. 또는 Type code를 입력해 주세요.';
+        row.querySelector('[data-bom-field="part"]').focus();
+        return;
+      }
+
+      const searchUrl = new URL(festoSearchBaseUrl);
+      searchUrl.searchParams.set('q', query);
+      link.href = searchUrl.toString();
+      document.getElementById('save-status').textContent = `Festo.com에서 "${query}" 검색을 새 탭으로 엽니다.`;
+    }
+
     function addBomRow(item = {}) {
       const row = document.createElement('tr');
       bomFields.forEach(([key, type, className]) => {
@@ -636,12 +643,28 @@
         input.type = type;
         input.className = className;
         input.dataset.bomField = key;
-        input.value = item[key] ?? '';
+        input.value = item[key] ?? (key === 'qty' ? 1 : '');
         if (type === 'number') { input.min = '0'; input.step = 'any'; }
         input.setAttribute('aria-label', `BOM ${key}`);
+        input.addEventListener('keydown', event => {
+          if (event.key === 'Enter') event.preventDefault();
+        });
         cell.append(input);
         row.append(cell);
       });
+      const festoCell = document.createElement('td');
+      festoCell.className = 'festo-cell';
+      const festoLink = document.createElement('a');
+      festoLink.className = 'button bom-festo-link';
+      festoLink.href = festoSearchBaseUrl;
+      festoLink.target = '_blank';
+      festoLink.rel = 'noopener noreferrer';
+      festoLink.title = 'Festo.com에서 이 제품 검색';
+      festoLink.setAttribute('aria-label', 'Festo.com에서 이 제품 검색');
+      festoLink.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"></circle><path d="m12.5 12.5 4 4"></path></svg><span>검색</span>';
+      festoLink.addEventListener('click', event => prepareFestoProductSearch(event, festoLink, row));
+      festoCell.append(festoLink);
+      row.append(festoCell);
       const actionCell = document.createElement('td');
       actionCell.className = 'delete-cell';
       const remove = document.createElement('button');
@@ -661,6 +684,343 @@
       const count = bomBody.children.length;
       document.getElementById('bom-count').textContent = `${String(count).padStart(2, '0')} ITEMS`;
       document.getElementById('bom-empty').hidden = count !== 0;
+    }
+
+    function excelColumnNumber(reference) {
+      const letters = (reference.match(/^[A-Z]+/i) || [''])[0].toUpperCase();
+      return [...letters].reduce((number, letter) => number * 26 + letter.charCodeAt(0) - 64, 0);
+    }
+
+    async function unzipExcelFile(file) {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const view = new DataView(bytes.buffer);
+      if (bytes.length < 22) throw new Error('유효한 XLSX ZIP 파일이 아닙니다.');
+      let endRecord = -1;
+      for (let index = bytes.length - 22; index >= Math.max(0, bytes.length - 65557); index--) {
+        if (view.getUint32(index, true) === 0x06054b50) { endRecord = index; break; }
+      }
+      if (endRecord < 0) throw new Error('유효한 XLSX ZIP 파일이 아닙니다.');
+
+      const entries = new Map();
+      const decoder = new TextDecoder();
+      let position = view.getUint32(endRecord + 16, true);
+      const entryCount = view.getUint16(endRecord + 10, true);
+      for (let index = 0; index < entryCount; index++) {
+        if (view.getUint32(position, true) !== 0x02014b50) throw new Error('XLSX 중앙 디렉터리를 읽을 수 없습니다.');
+        const flags = view.getUint16(position + 8, true);
+        const method = view.getUint16(position + 10, true);
+        const compressedSize = view.getUint32(position + 20, true);
+        const nameLength = view.getUint16(position + 28, true);
+        const extraLength = view.getUint16(position + 30, true);
+        const commentLength = view.getUint16(position + 32, true);
+        const offset = view.getUint32(position + 42, true);
+        const name = decoder.decode(bytes.slice(position + 46, position + 46 + nameLength));
+        entries.set(name, { flags, method, compressedSize, offset });
+        position += 46 + nameLength + extraLength + commentLength;
+      }
+
+      return async name => {
+        const entry = entries.get(name);
+        if (!entry) return null;
+        if (entry.flags & 1) throw new Error('암호로 보호된 Excel 파일은 불러올 수 없습니다.');
+        const localOffset = entry.offset;
+        const nameLength = view.getUint16(localOffset + 26, true);
+        const extraLength = view.getUint16(localOffset + 28, true);
+        const dataStart = localOffset + 30 + nameLength + extraLength;
+        const compressed = bytes.slice(dataStart, dataStart + entry.compressedSize);
+        if (entry.method === 0) return compressed;
+        if (entry.method !== 8) throw new Error(`지원하지 않는 ZIP 압축 방식: ${entry.method}`);
+        if (typeof DecompressionStream === 'undefined') throw new Error('이 브라우저는 XLSX 압축 해제를 지원하지 않습니다.');
+        const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return new Uint8Array(await new Response(stream).arrayBuffer());
+      };
+    }
+
+    function parseExcelXml(bytes) {
+      if (!bytes) return null;
+      const documentXml = new DOMParser().parseFromString(new TextDecoder().decode(bytes), 'application/xml');
+      if (documentXml.querySelector('parsererror')) throw new Error('XLSX XML을 읽을 수 없습니다.');
+      return documentXml;
+    }
+
+    function excelXmlText(node) {
+      return [...node.getElementsByTagNameNS('*', 't')].map(text => text.textContent || '').join('');
+    }
+
+    function resolveExcelSheetPath(target) {
+      if (target.startsWith('/')) return target.replace(/^\/+/, '');
+      if (target.startsWith('xl/')) return target;
+      const path = ['xl'];
+      target.replace(/\\/g, '/').split('/').forEach(part => {
+        if (part === '..') path.pop();
+        else if (part && part !== '.') path.push(part);
+      });
+      return path.join('/');
+    }
+
+    async function readExcelWorksheet(file) {
+      const getFile = await unzipExcelFile(file);
+      const workbook = parseExcelXml(await getFile('xl/workbook.xml'));
+      const relationships = parseExcelXml(await getFile('xl/_rels/workbook.xml.rels'));
+      if (!workbook || !relationships) throw new Error('Excel 통합 문서 정보를 찾지 못했습니다.');
+
+      const relationshipTargets = new Map([...relationships.getElementsByTagNameNS('*', 'Relationship')]
+        .map(relationship => [relationship.getAttribute('Id'), relationship.getAttribute('Target')]));
+      const sheets = [...workbook.getElementsByTagNameNS('*', 'sheet')];
+      const sheet = sheets.find(item => (item.getAttribute('name') || '').trim().toLowerCase() === 'bom') || sheets[0];
+      if (!sheet) throw new Error('Excel 파일에 워크시트가 없습니다.');
+      const relationshipId = sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+      const target = relationshipTargets.get(relationshipId);
+      if (!target) throw new Error('Excel 워크시트 연결 정보를 찾지 못했습니다.');
+
+      const sharedDocument = parseExcelXml(await getFile('xl/sharedStrings.xml'));
+      const sharedStrings = sharedDocument
+        ? [...sharedDocument.getElementsByTagNameNS('*', 'si')].map(excelXmlText)
+        : [];
+      const worksheet = parseExcelXml(await getFile(resolveExcelSheetPath(target)));
+      if (!worksheet) throw new Error('Excel 워크시트 데이터를 찾지 못했습니다.');
+
+      const rows = new Map();
+      for (const cell of worksheet.getElementsByTagNameNS('*', 'c')) {
+        const reference = cell.getAttribute('r');
+        const rowNumber = Number((reference.match(/\d+$/) || [])[0]);
+        const columnNumber = excelColumnNumber(reference);
+        if (!rowNumber || !columnNumber) continue;
+        const type = cell.getAttribute('t');
+        const valueNode = cell.getElementsByTagNameNS('*', 'v')[0];
+        const inlineNode = cell.getElementsByTagNameNS('*', 'is')[0];
+        let value = '';
+        if (type === 's' && valueNode) value = sharedStrings[Number(valueNode.textContent)] || '';
+        else if (type === 'inlineStr' && inlineNode) value = excelXmlText(inlineNode);
+        else if (valueNode) value = valueNode.textContent || '';
+        if (!rows.has(rowNumber)) rows.set(rowNumber, new Map());
+        rows.get(rowNumber).set(columnNumber, String(value));
+      }
+      return rows;
+    }
+
+    function normalizeExcelHeader(value) {
+      return String(value ?? '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    }
+
+    function bomHeaderColumns(row) {
+      const columns = {};
+      row.forEach((value, column) => {
+        const header = normalizeExcelHeader(value);
+        if (header === 'unit' && columns.unit == null) columns.unit = column;
+        else if ((header === 'no' || header === 'number') && columns.no == null) columns.no = column;
+        else if ((header === 'partno' || header === 'partnumber') && columns.part == null) columns.part = column;
+        else if (header === 'typecodeproductname' && columns.typeCombined == null) columns.typeCombined = column;
+        else if (header === 'typecode' && columns.typeCode == null) columns.typeCode = column;
+        else if (header === 'productname' && columns.productName == null) columns.productName = column;
+        else if (header === 'description' && columns.description == null) columns.description = column;
+        else if ((header === 'qty' || header === 'quantity') && columns.qty == null) columns.qty = column;
+        else if (header === 'remark' && columns.remark == null) columns.remark = column;
+      });
+      return columns;
+    }
+
+    function parseExcelNumber(value, label, rowNumber, fallback) {
+      const text = String(value ?? '').trim();
+      if (!text) return fallback;
+      const number = Number(text.replace(/,/g, ''));
+      if (!Number.isFinite(number) || number < 0) throw new Error(`${rowNumber}행의 ${label}은(는) 0 이상의 숫자여야 합니다.`);
+      return number;
+    }
+
+    async function parseBomExcel(file) {
+      if (!/\.xlsx$/i.test(file.name)) throw new Error('.xlsx 파일만 불러올 수 있습니다.');
+      const rows = await readExcelWorksheet(file);
+      const orderedRows = [...rows.entries()].sort((left, right) => left[0] - right[0]);
+      let headerRowNumber = 0;
+      let columns;
+      for (const [rowNumber, row] of orderedRows) {
+        const found = bomHeaderColumns(row);
+        if (found.unit != null && found.no != null && found.part != null && found.description != null
+          && found.qty != null && found.remark != null
+          && (found.typeCombined != null || found.typeCode != null || found.productName != null)) {
+          headerRowNumber = rowNumber;
+          columns = found;
+          break;
+        }
+      }
+      if (!columns) {
+        throw new Error('Unit, No., Part No., Type code / Product name, Description, Qty., Remark 열이 있는 표를 찾지 못했습니다.');
+      }
+
+      const items = [];
+      const nextNumbers = new Map();
+      const getCell = (row, column) => column == null ? '' : String(row.get(column) ?? '').trim();
+      for (const [rowNumber, row] of orderedRows) {
+        if (rowNumber <= headerRowNumber) continue;
+        const type = columns.typeCombined != null
+          ? getCell(row, columns.typeCombined)
+          : [getCell(row, columns.typeCode), getCell(row, columns.productName)].filter(Boolean).join(' / ');
+        const item = {
+          part: getCell(row, columns.part),
+          type,
+          description: getCell(row, columns.description),
+          remark: getCell(row, columns.remark)
+        };
+        if (![item.part, item.type, item.description, item.remark].some(Boolean)) continue;
+
+        item.unit = parseExcelNumber(getCell(row, columns.unit), 'Unit', rowNumber, 1);
+        item.no = parseExcelNumber(getCell(row, columns.no), 'No.', rowNumber, (nextNumbers.get(item.unit) || 0) + 1);
+        item.qty = parseExcelNumber(getCell(row, columns.qty), 'Qty.', rowNumber, 1);
+        nextNumbers.set(item.unit, Math.max(nextNumbers.get(item.unit) || 0, item.no));
+        items.push(item);
+      }
+      if (!items.length) throw new Error('Excel 파일에서 불러올 BOM 항목을 찾지 못했습니다.');
+      return items;
+    }
+
+    function escapeExcelXml(value) {
+      return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    }
+
+    function crc32(bytes) {
+      let crc = 0xffffffff;
+      for (const byte of bytes) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit++) crc = (crc & 1) ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+      }
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function createStoredZip(files) {
+      const encoder = new TextEncoder();
+      const now = new Date();
+      const zipTime = (now.getHours() << 11) | (now.getMinutes() << 5) | Math.floor(now.getSeconds() / 2);
+      const zipDate = ((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+      const localFiles = [];
+      const directoryFiles = [];
+      let directoryOffset = 0;
+
+      files.forEach(file => {
+        const name = encoder.encode(file.name);
+        const data = encoder.encode(file.content);
+        const checksum = crc32(data);
+        const local = new Uint8Array(30 + name.length + data.length);
+        const localView = new DataView(local.buffer);
+        localView.setUint32(0, 0x04034b50, true);
+        localView.setUint16(4, 20, true);
+        localView.setUint16(6, 0, true);
+        localView.setUint16(8, 0, true);
+        localView.setUint16(10, zipTime, true);
+        localView.setUint16(12, zipDate, true);
+        localView.setUint32(14, checksum, true);
+        localView.setUint32(18, data.length, true);
+        localView.setUint32(22, data.length, true);
+        localView.setUint16(26, name.length, true);
+        localView.setUint16(28, 0, true);
+        local.set(name, 30);
+        local.set(data, 30 + name.length);
+        localFiles.push(local);
+
+        const directory = new Uint8Array(46 + name.length);
+        const directoryView = new DataView(directory.buffer);
+        directoryView.setUint32(0, 0x02014b50, true);
+        directoryView.setUint16(4, 20, true);
+        directoryView.setUint16(6, 20, true);
+        directoryView.setUint16(8, 0, true);
+        directoryView.setUint16(10, 0, true);
+        directoryView.setUint16(12, zipTime, true);
+        directoryView.setUint16(14, zipDate, true);
+        directoryView.setUint32(16, checksum, true);
+        directoryView.setUint32(20, data.length, true);
+        directoryView.setUint32(24, data.length, true);
+        directoryView.setUint16(28, name.length, true);
+        directoryView.setUint16(30, 0, true);
+        directoryView.setUint16(32, 0, true);
+        directoryView.setUint16(34, 0, true);
+        directoryView.setUint16(36, 0, true);
+        directoryView.setUint32(38, 0, true);
+        directoryView.setUint32(42, directoryOffset, true);
+        directory.set(name, 46);
+        directoryFiles.push(directory);
+        directoryOffset += local.length;
+      });
+
+      const directorySize = directoryFiles.reduce((total, file) => total + file.length, 0);
+      const endRecord = new Uint8Array(22);
+      const endView = new DataView(endRecord.buffer);
+      endView.setUint32(0, 0x06054b50, true);
+      endView.setUint16(4, 0, true);
+      endView.setUint16(6, 0, true);
+      endView.setUint16(8, files.length, true);
+      endView.setUint16(10, files.length, true);
+      endView.setUint32(12, directorySize, true);
+      endView.setUint32(16, directoryOffset, true);
+      endView.setUint16(20, 0, true);
+      return new Blob([...localFiles, ...directoryFiles, endRecord], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+
+    function createBomTemplate() {
+      const headers = ['Unit', 'No.', 'Part No.', 'Type code / Product name', 'Description', 'Qty.', 'Remark'];
+      const columnWidths = [10, 8, 18, 36, 30, 10, 30];
+      const headerCells = headers.map((header, index) => {
+        const column = String.fromCharCode(65 + index);
+        return `<c r="${column}1" s="1" t="inlineStr"><is><t>${escapeExcelXml(header)}</t></is></c>`;
+      }).join('');
+      const columnXml = columnWidths.map((width, index) =>
+        `<col min="${index + 1}" max="${index + 1}" width="${width}" customWidth="1"/>`
+      ).join('');
+      const worksheet = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:G1"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/><selection pane="bottomLeft" activeCell="A2" sqref="A2"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="19"/><cols>${columnXml}</cols><sheetData><row r="1" ht="24" customHeight="1">${headerCells}</row></sheetData><autoFilter ref="A1:G1"/></worksheet>`;
+      const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF087D62"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+      return createStoredZip([
+        {
+          name: '[Content_Types].xml',
+          content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'
+        },
+        {
+          name: '_rels/.rels',
+          content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'
+        },
+        {
+          name: 'xl/workbook.xml',
+          content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="BOM" sheetId="1" r:id="rId1"/></sheets></workbook>'
+        },
+        {
+          name: 'xl/_rels/workbook.xml.rels',
+          content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'
+        },
+        { name: 'xl/styles.xml', content: styles },
+        { name: 'xl/worksheets/sheet1.xml', content: worksheet }
+      ]);
+    }
+
+    function downloadBomTemplate() {
+      const url = URL.createObjectURL(createBomTemplate());
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'EA_Inquiry_BOM_Template.xlsx';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    async function importBomExcel(file) {
+      const button = document.getElementById('import-bom-excel');
+      button.disabled = true;
+      try {
+        const items = await parseBomExcel(file);
+        if (!window.confirm(`Excel의 BOM ${items.length}개 항목으로 현재 BOM ${bomBody.rows.length}개 항목을 교체할까요?`)) {
+          document.getElementById('save-status').textContent = 'Excel 불러오기가 취소되었습니다.';
+          return;
+        }
+        bomBody.replaceChildren();
+        items.forEach(item => addBomRow(item));
+        showPage('bom');
+        document.getElementById('save-status').textContent = `${file.name}에서 BOM ${items.length}개 항목을 불러왔습니다.`;
+      } catch (error) {
+        document.getElementById('save-status').textContent = error.name === 'AbortError'
+          ? 'Excel 불러오기가 취소되었습니다.'
+          : `Excel 불러오기에 실패했습니다: ${error.message || '알 수 없는 오류'}`;
+      } finally {
+        button.disabled = false;
+        document.getElementById('bom-excel-file').value = '';
+      }
     }
 
     function addHistoryRow(item = {}) {
@@ -822,7 +1182,6 @@
       const reportTitle = `EA Inquiry sheet - ${project.opportunity || 'Inquiry'}`;
       const projectFields = [
         ['Revision No.', project.revision], ['Date', project.revisionDate],
-        ['Proposal No.', project.proposalNo], ['KR_CS No.', project.krCsNo],
         ['SE / AE / Engineer name', project.owner], ['Customer name / No.', project.customer],
         ['End-User', project.endUser], ['Opportunity name', project.opportunity],
         ['Mosaic opportunity No.', project.mosaicNo], ['Yearly expected potential (KRW)', project.yearlyPotential],
@@ -961,8 +1320,6 @@
       const projectFieldMap = {
         'Revision No.': 'revision',
         Date: 'revisionDate',
-        'Proposal No.': 'proposalNo',
-        'KR_CS No.': 'krCsNo',
         'SE / AE / Engineer name': 'owner',
         'Customer name / No.': 'customer',
         'End-User': 'endUser',
@@ -1346,6 +1703,14 @@
     initialHistory.forEach(item => addHistoryRow(item));
     initializeTheme();
     document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showPage(tab.dataset.page)));
+    document.getElementById('download-bom-template').addEventListener('click', downloadBomTemplate);
+    document.getElementById('import-bom-excel').addEventListener('click', () => {
+      document.getElementById('bom-excel-file').click();
+    });
+    document.getElementById('bom-excel-file').addEventListener('change', event => {
+      const file = event.target.files?.[0];
+      if (file) importBomExcel(file);
+    });
     document.getElementById('new-inquiry-button').addEventListener('click', startNewInquiry);
     document.getElementById('load-inquiry-button').addEventListener('click', loadInquiryFile);
     document.getElementById('add-unit').addEventListener('click', () => addUnit());
