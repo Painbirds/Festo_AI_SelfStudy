@@ -120,7 +120,7 @@
     .axis-table th.required-filled { color: var(--ink); }
     .scope-group { margin-top: 14px; }
     .scope-group h3 { margin: 0; padding: 8px 10px; color: var(--green-dark); background: var(--mint); font-size: .73rem; }
-    .table-scroll { overflow-x: auto; border: 1px solid var(--line); background: var(--surface); }
+    .table-scroll { overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; border: 1px solid var(--line); background: var(--surface); }
     table { width: 100%; border-collapse: collapse; }
     .scope-table { min-width: 760px; font-size: .7rem; }
     .scope-table th, .scope-table td { padding: 7px 8px; border-bottom: 1px solid #e8ede9; text-align: left; vertical-align: middle; }
@@ -250,14 +250,29 @@
       .brand { gap: 9px; }
       .brand img { width: 68px; }
       .brand-title { font-size: .92rem; }
-      .header-actions { width: 100%; justify-content: space-between; }
-      .save-status { flex: 1 1 100%; text-align: left; }
-      .tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      .header-actions {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px;
+        grid-template-areas: "status status theme" "new load theme" "folder save save";
+        width: 100%;
+        gap: 8px;
+      }
+      .save-status { grid-area: status; min-width: 0; overflow-wrap: anywhere; text-align: left; }
+      #new-inquiry-button { grid-area: new; }
+      #load-inquiry-button { grid-area: load; }
+      #save-folder-button { grid-area: folder; }
+      #save-button { grid-area: save; }
+      .header-actions .button { min-height: 44px; padding: 7px 6px; font-size: .68rem; }
+      .theme-toggle { grid-area: theme; width: 40px; min-width: 40px; height: 44px; align-self: center; }
+      .tabs { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: 1fr 1fr; width: 100%; background: var(--surface); }
       .tab { padding: 0 7px; }
       .page-heading { align-items: flex-start; }
       .page-heading h1 { font-size: 1.18rem; }
       .page-heading h1.inquiry-title { font-size: 1.55rem; }
       .form-grid, .unit-grid, .common-grid { grid-template-columns: 1fr; }
+      .field input, .field select, .field textarea,
+      .scope-table input, .scope-table select,
+      .bom-table input, .bom-table select { min-height: 44px; }
       .field.wide, .field.full { grid-column: auto; }
       .layout-reference { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .layout-reference figure { height: 105px; }
@@ -269,6 +284,62 @@
       .section { padding-top: 13px; }
       .section-head { align-items: flex-start; flex-direction: column; gap: 4px; }
       .bom-toolbar { align-items: flex-start; flex-direction: column; }
+      .bom-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+      .bom-actions .button { min-height: 44px; }
+      #add-bom-row { grid-column: 1 / -1; }
+      .scope-table, .history-table, .bom-table { min-width: 0; border-collapse: separate; border-spacing: 0; }
+      .scope-table thead, .history-table thead, .bom-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+      .scope-table tbody, .history-table tbody, .bom-table tbody { display: grid; gap: 8px; padding: 8px; }
+      .scope-table tbody tr, .history-table tbody tr, .bom-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px;
+        border: 1px solid var(--line);
+        border-radius: 5px;
+        background: var(--surface);
+      }
+      .scope-table th, .scope-table td,
+      .history-table th, .history-table td,
+      .bom-table th, .bom-table td { min-width: 0; padding: 0; border: 0; }
+      .scope-table td, .history-table td, .bom-table td { display: flex; flex-direction: column; gap: 4px; }
+      .scope-table td::before, .history-table td::before, .bom-table td::before {
+        color: var(--muted);
+        font: 600 .62rem var(--mono);
+      }
+      .scope-table tbody tr { grid-template-columns: minmax(0, 1fr); }
+      .scope-table td { width: auto; }
+      .scope-table td:first-child { min-width: 0; padding-bottom: 2px; font-size: .75rem; }
+      .scope-table td:nth-child(2)::before { content: "Requested"; }
+      .scope-table td:nth-child(3)::before { content: "Details"; }
+      .scope-table td input, .scope-table td select { min-height: 44px; }
+      .history-table tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .history-table td:nth-child(1)::before { content: "Revision No."; }
+      .history-table td:nth-child(2)::before { content: "Date"; }
+      .history-table td:nth-child(3), .history-table td:nth-child(4) { grid-column: 1 / -1; }
+      .history-table td:nth-child(3)::before { content: "Sender Name"; }
+      .history-table td:nth-child(4)::before { content: "Description"; }
+      .history-table td:nth-child(5) { grid-column: 2; align-items: flex-end; }
+      .history-table td:nth-child(5)::before { content: "Actions"; }
+      .history-table input { width: 100%; min-height: 44px; }
+      .history-table .revision-cell, .history-table .date-cell, .history-table .sender-cell { width: 100%; }
+      .bom-table tbody tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .bom-table td:nth-child(3), .bom-table td:nth-child(4), .bom-table td:nth-child(5),
+      .bom-table td:nth-child(7) { grid-column: 1 / -1; }
+      .bom-table td::before { content: attr(data-label); }
+      .bom-table .unit-cell, .bom-table .no-cell, .bom-table .part-cell, .bom-table .type-cell,
+      .bom-table .description-cell, .bom-table .qty-cell, .bom-table .remark-cell { width: 100%; min-width: 0; }
+      .bom-table .festo-cell { grid-column: 1; width: auto; justify-content: flex-end; }
+      .bom-table .delete-cell { grid-column: 2; width: auto; align-items: flex-end; justify-content: flex-end; }
+      .bom-table .bom-festo-link { width: 100%; min-height: 44px; }
+      .bom-table .delete-cell .remove-row { width: 44px; height: 44px; }
     }
   </style>
 </head>
@@ -476,7 +547,7 @@
       site: ['On-site assembly and installation', 'Commissioning (PLC program)', 'Commissioning (motor drive parameters)', 'Mass-production standby', 'Other site request']
     };
     const initialBom = [{ unit: 1, no: 1 }];
-    const initialHistory = [{ revision: 'Rev.01', date: '2026-01-28', sender: 'AE 박병준', description: 'Inquiry sheet 1차버젼 송부.' }];
+    const initialHistory = [{}];
     const form = document.getElementById('workspace-form');
     const unitList = document.getElementById('unit-list');
     const bomBody = document.getElementById('bom-body');
@@ -618,6 +689,15 @@
       ['qty', 'number', 'qty-cell qty-input'],
       ['remark', 'text', 'remark-cell']
     ];
+    const bomFieldLabels = {
+      unit: 'Unit',
+      no: 'No.',
+      part: 'Part No.',
+      type: 'Type code / Product name',
+      description: 'Description',
+      qty: 'Qty.',
+      remark: 'Remark'
+    };
 
     function prepareFestoProductSearch(event, link, row) {
       const query = row.querySelector('[data-bom-field="part"]').value.trim()
@@ -639,6 +719,7 @@
       const row = document.createElement('tr');
       bomFields.forEach(([key, type, className]) => {
         const cell = document.createElement('td');
+        cell.dataset.label = bomFieldLabels[key];
         const input = document.createElement('input');
         input.type = type;
         input.className = className;
@@ -654,6 +735,7 @@
       });
       const festoCell = document.createElement('td');
       festoCell.className = 'festo-cell';
+      festoCell.dataset.label = 'Festo.com';
       const festoLink = document.createElement('a');
       festoLink.className = 'button bom-festo-link';
       festoLink.href = festoSearchBaseUrl;
@@ -667,6 +749,7 @@
       row.append(festoCell);
       const actionCell = document.createElement('td');
       actionCell.className = 'delete-cell';
+      actionCell.dataset.label = 'Actions';
       const remove = document.createElement('button');
       remove.className = 'remove-row';
       remove.type = 'button';
@@ -1654,6 +1737,7 @@
       (saved.bom || initialBom).forEach(item => addBomRow(item));
       historyBody.replaceChildren();
       (saved.history || initialHistory).forEach(item => addHistoryRow(item));
+      updateHistoryCount();
       syncCurrentRevisionToHistory();
       attachedPhotos = saved.photos || (saved.photo ? [{ ...saved.photo, id: saved.photo.id || `${Date.now()}-restored` }] : []);
       renderPhotos();
@@ -1674,6 +1758,7 @@
       initialBom.forEach(item => addBomRow(item));
       historyBody.replaceChildren();
       initialHistory.forEach(item => addHistoryRow(item));
+      updateHistoryCount();
       attachedPhotos = [];
       renderPhotos();
       updateYearlyPotential();
@@ -1701,6 +1786,7 @@
     addUnit();
     initialBom.forEach(item => addBomRow(item));
     initialHistory.forEach(item => addHistoryRow(item));
+    updateHistoryCount();
     initializeTheme();
     document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => showPage(tab.dataset.page)));
     document.getElementById('download-bom-template').addEventListener('click', downloadBomTemplate);
